@@ -4,8 +4,6 @@ An experiment: a minimal MVP of something like Claude Cowork or ChatGPT Work.
 
 https://github.com/user-attachments/assets/616b9638-5d9b-4aaa-9045-6eb8f7773f0c
 
-![A chat that built a sales dashboard, previewed in the side panel](docs/dashboard.png)
-
 ![The project's files in icon view](docs/files.png)
 
 It's a local app: chat with a [Pi Durable](https://earendil.com/posts/pi-durable/) agent, and see what it makes in a side panel. Projects are folders; each has its own chats.
