@@ -2,7 +2,7 @@
 
 An experiment: a minimal MVP of something like Claude Cowork or ChatGPT Work.
 
-https://github.com/user-attachments/assets/616b9638-5d9b-4aaa-9045-6eb8f7773f0c
+https://github.com/user-attachments/assets/f0be21be-c8bd-4c99-96cc-1fa20a676e12
 
 ![The project's files in icon view](docs/files.png)
 
