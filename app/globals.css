@@ -1,0 +1,274 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: the document viewers style themselves inline */
+@import "tailwindcss";
+
+/* a5o's tokens: black and white, grey for what's secondary, following the OS. */
+/* No browser scrollbars, in the viewers' own scrollers either. */
+* {
+  scrollbar-width: none !important;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --muted: #f4f4f5;
+  --muted-foreground: #6b6b6b;
+  --border: #e4e4e7;
+  --destructive: #d92d2d;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --foreground: #ffffff;
+    --muted: #141414;
+    --muted-foreground: #8a8a8a;
+    --border: #262626;
+    --destructive: #ff5c5c;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --text-2xs: 0.6875rem;
+}
+
+/* Tailwind 4 leaves buttons with the arrow cursor. */
+@layer base {
+  :is(button, [role="button"]):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.markdown {
+  overflow-wrap: break-word;
+
+  & > * + * {
+    margin-top: 0.75em;
+  }
+  & :is(h1, h2) {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  & :is(h3, h4) {
+    font-weight: 600;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  & a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  & code {
+    font-size: 0.8125rem;
+    background: var(--muted);
+    border-radius: 0.25rem;
+    padding: 0.1em 0.3em;
+  }
+  & pre {
+    overflow-x: auto;
+    background: var(--muted);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+  }
+  & pre code {
+    padding: 0;
+  }
+  & table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  & :is(th, td) {
+    border: 1px solid var(--border);
+    padding: 0.25rem 0.5rem;
+    text-align: left;
+  }
+  & blockquote {
+    border-left: 2px solid var(--border);
+    padding-left: 0.75rem;
+    color: var(--muted-foreground);
+  }
+}
+
+/* The side panel: a floating card, the document on it with no rules or chrome.
+   The viewers style themselves inline, hence !important. */
+.doc-card {
+  /* Less than the Word viewer's 48px above and below its pages. */
+  & .docx-editor__scroll-container div[style*="padding-top: 48px"] {
+    padding-block: 0.5rem !important;
+  }
+  /* The Word viewer scrolls inside itself. */
+  & .docx-editor__scroll-container {
+    @apply scroll-fade;
+  }
+  & .markdown :is(code, pre) {
+    background: var(--background);
+  }
+  & .markdown pre code {
+    background: none;
+  }
+
+  & .docx-editor,
+  & [aria-label^="Presentation slide"],
+  & div:has(> aside[aria-label="Slides"]) {
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  /* A narrow slide strip leaves the width to the slide. */
+  & div:has(> aside[aria-label="Slides"]) {
+    width: 11rem !important;
+    padding: 0 0.25rem !important;
+  }
+
+  /* Speaker notes: an input, in a viewer. */
+  & label:has([data-testid="pptx-notes-textarea"]) {
+    display: none !important;
+  }
+
+  & [data-testid="xlsx-sheet-tabs"] {
+    border: 0 !important;
+  }
+  & [data-testid="xlsx-sheet-tabs"]:has(> button:only-child) {
+    display: none !important;
+  }
+}
+
+/* A light band sweeping across muted text while the agent works. */
+@keyframes text-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.text-shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--muted-foreground) 42%,
+    var(--foreground) 50%,
+    var(--muted-foreground) 58%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: text-shimmer 1.6s linear infinite;
+}
+
+/* A group of steps opens to its height. */
+.steps-panel {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition: height 200ms ease-out;
+
+  &:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+}
+
+/* The side panel's width follows --panel-open, which Motion drives from 0 to 1.
+   !important: the resizable sets its own flex-basis inline. */
+.side-panel {
+  --panel-open: 0;
+  flex-basis: calc(
+    var(--resizable-panel-size, 55%) *
+    var(--panel-open)
+  ) !important;
+}
+
+.dialog-fade {
+  transition:
+    opacity 150ms ease-out,
+    scale 150ms ease-out,
+    display 150ms allow-discrete,
+    overlay 150ms allow-discrete;
+
+  &:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+  }
+}
+.dialog-pop:is([data-starting-style], [data-ending-style]) {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-fade {
+    transition: none;
+  }
+  .text-shimmer {
+    animation: none;
+    background: none;
+    color: var(--muted-foreground);
+  }
+  .steps-panel {
+    transition: none;
+  }
+}
+
+/*
+ * The edges of a scroller dissolve where there is more past them, as in a5o.
+ * Driven by the scroll position, so nothing fades at an end or when all fits.
+ */
+@property --fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes fade-top {
+  to {
+    --fade-top: 2rem;
+  }
+}
+@keyframes fade-bottom {
+  from {
+    --fade-bottom: 2rem;
+  }
+}
+@utility scroll-fade {
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      transparent,
+      #000 var(--fade-top),
+      #000 calc(100% - var(--fade-bottom)),
+      transparent
+    );
+    animation:
+      fade-top linear both,
+      fade-bottom linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range:
+      0 2rem,
+      calc(100% - 2rem) 100%;
+  }
+}

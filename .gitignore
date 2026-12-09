@@ -1,0 +1,10 @@
+node_modules
+.next
+.env*
+next-env.d.ts
+*.tsbuildinfo
+
+# Local tooling
+.claude
+.mcp.json
+.DS_Store
